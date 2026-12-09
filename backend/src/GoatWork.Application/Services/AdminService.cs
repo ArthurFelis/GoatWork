@@ -53,7 +53,7 @@ public class AdminService
 
         var n = 0;
         var entregas = c.Entregas.OrderBy(e => e.DataEntrega).ThenBy(e => e.IdEntrega)
-            .Select(e => new EntregaDto(e.IdEntrega, ++n, e.Descricao, e.DataEntrega, e.Status.ToString())).ToList();
+            .Select(e => new EntregaDto(e.IdEntrega, ++n, e.Descricao, e.DataEntrega, e.Status.ToString(), e.MotivoRejeicao)).ToList();
 
         return new DisputaAdminDetalheDto(
             d.IdDisputa,

@@ -22,7 +22,9 @@ public class ConviteService
             .Include(c => c.Pedido).ThenInclude(p => p.Categoria)
             .Include(c => c.Pedido).ThenInclude(p => p.Briefing)
             .Include(c => c.Pedido).ThenInclude(p => p.Cliente).ThenInclude(cl => cl.Usuario)
-            .Where(c => c.IdTrabalhador == idTrabalhador && c.Pedido.Briefing != null && c.Pedido.Briefing.ConfirmadoCliente);
+            .Where(c => c.IdTrabalhador == idTrabalhador && c.Pedido.Briefing != null && c.Pedido.Briefing.ConfirmadoCliente)
+            // pedido excluído pelo cliente: convites ainda não respondidos deixam de aparecer
+            .Where(c => !(c.Pedido.Status == StatusPedido.CANCELADO && c.Status == StatusConvite.ENVIADO));
 
         if (!string.IsNullOrWhiteSpace(status) && Enum.TryParse<StatusConvite>(status, true, out var s))
             query = query.Where(c => c.Status == s);

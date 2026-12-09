@@ -116,3 +116,13 @@
     margin-top: 22px;
     border-top: 1px solid var(--gw-border);
 }
+
+/* Vermelho: ações que apagam algo ("Sim, excluir") */
+.btn-danger {
+    background: var(--gw-red-border);
+    color: #ffffff;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: var(--gw-red);
+}

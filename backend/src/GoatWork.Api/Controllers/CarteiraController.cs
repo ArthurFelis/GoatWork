@@ -19,4 +19,12 @@ public class CarteiraController : BaseApiController
     /// <summary>"Retirar": saque via Pix do saldo disponível.</summary>
     [HttpPost("saques")]
     public async Task<ActionResult<CarteiraDto>> Sacar(SacarRequest req) => Ok(await _carteira.SacarAsync(Usuario.Id, req));
+
+    /// <summary>Comprovante do saque em PDF.</summary>
+    [HttpGet("saques/{id:int}/comprovante")]
+    public async Task<IActionResult> Comprovante(int id)
+    {
+        var (pdf, nome) = await _carteira.ComprovanteAsync(Usuario.Id, id);
+        return File(pdf, "application/pdf", nome);
+    }
 }

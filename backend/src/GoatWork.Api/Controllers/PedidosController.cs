@@ -18,6 +18,10 @@ public class PedidosController : BaseApiController
     [HttpGet("{id:int}")]
     public async Task<ActionResult<PedidoDto>> Obter(int id) => Ok(await _pedidos.ObterAsync(Usuario.Id, id));
 
+    /// <summary>"Comparar ofertas": as negociações e orçamentos de todos os profissionais do pedido.</summary>
+    [HttpGet("{id:int}/ofertas")]
+    public async Task<ActionResult<OfertasPedidoDto>> Ofertas(int id) => Ok(await _pedidos.OfertasAsync(Usuario.Id, id));
+
     /// <summary>"Salvar rascunho" (rascunho = true) ou "Continuar com a IA" (rascunho = false).</summary>
     [HttpPost]
     public async Task<ActionResult<PedidoDto>> Criar(CriarPedidoRequest req) => Ok(await _pedidos.CriarAsync(Usuario.Id, req));

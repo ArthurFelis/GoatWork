@@ -54,10 +54,27 @@ public class EntregaService
         return ParaDto(c, u);
     }
 
-    public async Task<EntregasContratoDto> RejeitarAsync(UsuarioLogado u, int idEntrega)
+    /// <summary>"Rejeitar entrega": o motivo fica na entrega e também vai para o chat.</summary>
+    public async Task<EntregasContratoDto> RejeitarAsync(UsuarioLogado u, int idEntrega, RejeitarEntregaRequest req)
     {
+        var motivo = (req?.Motivo ?? string.Empty).Trim();
+        Validacao.Exigir(motivo.Length >= 10, "Explique por que está recusando a entrega (mínimo de 10 caracteres).");
+        Validacao.Exigir(motivo.Length <= 1000, "O motivo pode ter no máximo 1000 caracteres.");
+
         var (c, entrega) = await CarregarParaClienteAsync(u, idEntrega);
         entrega.Status = StatusEntrega.REJEITADA;
+        entrega.MotivoRejeicao = motivo;
+
+        if (c.Chat.Status == StatusChat.ABERTO)
+        {
+            var numero = c.Entregas.OrderBy(e => e.DataEntrega).ThenBy(e => e.IdEntrega).ToList().IndexOf(entrega) + 1;
+            c.Chat.Mensagens.Add(new Mensagem
+            {
+                IdRemetente = u.Id,
+                Conteudo = $"Recusei a entrega {numero}. Motivo: {motivo}",
+                DataHora = DateTime.Now
+            });
+        }
         await _db.SaveChangesAsync();
         return ParaDto(c, u);
     }
@@ -94,11 +111,12 @@ public class EntregaService
 
         var numero = 0;
         var entregas = c.Entregas.OrderBy(e => e.DataEntrega).ThenBy(e => e.IdEntrega)
-            .Select(e => new EntregaDto(e.IdEntrega, ++numero, e.Descricao, e.DataEntrega, e.Status.ToString()))
+            .Select(e => new EntregaDto(e.IdEntrega, ++numero, e.Descricao, e.DataEntrega, e.Status.ToString(), e.MotivoRejeicao))
             .ToList();
 
         return new EntregasContratoDto(
             c.IdContrato,
+            c.IdChat,
             c.Numero,
             c.Status.ToString(),
             u.EhAdmin ? "ADMIN" : ContratoService.Papel(c, u.Id)!,

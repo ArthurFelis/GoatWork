@@ -5,19 +5,19 @@ GoatWork/
 ├── backend/                  ← solução .NET (abrir GoatWork.sln no Visual Studio)
 │   ├── src/
 │   │   ├── GoatWork.Api/            Controllers, Program.cs, appsettings.json, Middlewares
-│   │   ├── GoatWork.Application/    Services (regras de negócio), DTOs, Validators, Interfaces
+│   │   ├── GoatWork.Application/    Services (regras de negócio), DTOs, Interfaces, Common
 │   │   ├── GoatWork.Domain/         Entities (18 tabelas), Enums (ENUMs do banco), Exceptions
-│   │   └── GoatWork.Infrastructure/ AppDbContext, Repositories, IA, gateway de pagamento, JWT/hash
+│   │   └── GoatWork.Infrastructure/ AppDbContext, IA, gateway de pagamento, JWT/hash
 │   └── tests/GoatWork.Tests/
 ├── frontend/                 ← HTML + CSS + JS puro
 │   ├── index.html                   Home
 │   ├── pages/                       1 .html por tela do Figma
 │   ├── css/  base/ components/ pages/
 │   ├── js/   api/ components/ pages/ utils/
-│   └── assets/ images/ icons/ fonts/
+│   └── assets/images/
 ├── database/
 │   ├── GoatWork.sql                 script completo (MySQL 8)
-│   └── scripts/                     seeds e ajustes futuros (ex.: 02-seed-categorias.sql)
+│   └── scripts/                     02-seed.sql (dados de exemplo) e 03-atualizar-banco.sql
 └── docs/                     ← MER, diagramas, este arquivo
 ```
 

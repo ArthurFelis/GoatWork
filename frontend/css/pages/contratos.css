@@ -58,3 +58,74 @@
         flex-direction: column;
     }
 }
+
+.pedido-comparar {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+/* Excluir pedido */
+.pedido-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.pedido-excluir {
+    margin-top: auto;
+}
+
+.pedido-excluir-confirmar {
+    margin-top: 14px;
+}
+
+.pedido-topo-dir {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.pedido-lixeira {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    color: var(--gw-muted-2);
+    cursor: pointer;
+}
+
+.pedido-lixeira:hover,
+.pedido-lixeira:focus-visible {
+    border-color: var(--gw-red-border);
+    background: var(--gw-red-bg);
+    color: var(--gw-red);
+}
+
+.pedido-lixeira[hidden] {
+    display: none;
+}
+
+.pedido-excluir-confirmar {
+    padding: 12px 13px;
+    border: 1px solid var(--gw-red-border);
+    border-radius: 10px;
+    background: var(--gw-red-bg);
+}
+
+.pedido-excluir-confirmar p {
+    margin: 0 0 10px;
+    color: var(--gw-ink);
+    font-size: 13px;
+}
+
+.pedido-excluir-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}

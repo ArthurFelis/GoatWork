@@ -57,6 +57,23 @@ export async function api(caminho, { metodo = 'GET', corpo, auth = true } = {}) 
 }
 
 export const get = (caminho, opcoes) => api(caminho, opcoes);
+
+/** Baixa um arquivo (ex.: PDF) com o token de acesso e devolve um Blob. */
+export async function baixar(caminho) {
+    const token = tokenAtual();
+    let resposta;
+    try {
+        resposta = await fetch(`${API_URL}${caminho}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    } catch {
+        throw new ApiError('Não foi possível conectar ao servidor da GoatWork.', 0);
+    }
+    if (!resposta.ok) {
+        let mensagem = 'Não foi possível baixar o arquivo.';
+        try { mensagem = (await resposta.json()).mensagem ?? mensagem; } catch { /* corpo vazio */ }
+        throw new ApiError(mensagem, resposta.status);
+    }
+    return resposta.blob();
+}
 export const post = (caminho, corpo, opcoes = {}) => api(caminho, { ...opcoes, metodo: 'POST', corpo: corpo ?? {} });
 export const put = (caminho, corpo, opcoes = {}) => api(caminho, { ...opcoes, metodo: 'PUT', corpo: corpo ?? {} });
 export const del = (caminho, opcoes = {}) => api(caminho, { ...opcoes, metodo: 'DELETE' });

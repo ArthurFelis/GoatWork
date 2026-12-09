@@ -43,7 +43,7 @@
                 <div class="cart-stat">
                     <span>Total recebido</span>
                     <strong id="recebido">—</strong>
-                    <small>Já descontada a taxa da plataforma</small>
+                    <small>Valores liberados pelos clientes</small>
                 </div>
                 <div class="cart-stat">
                     <span>Total retirado</span>
@@ -64,8 +64,8 @@
                     </div>
                     <div class="cart-scroll">
                         <table class="table">
-                            <thead><tr><th>Data</th><th>Descrição</th><th>Situação</th><th class="cart-col-valor">Valor</th></tr></thead>
-                            <tbody id="movimentos"><tr><td colspan="4"><div class="loading"></div></td></tr></tbody>
+                            <thead><tr><th>Data</th><th>Descrição</th><th>Situação</th><th class="cart-col-valor">Valor</th><th class="cart-col-comp">Recibo</th></tr></thead>
+                            <tbody id="movimentos"><tr><td colspan="5"><div class="loading"></div></td></tr></tbody>
                         </table>
                     </div>
                 </section>
@@ -80,9 +80,15 @@
                                 <label class="label" for="valor">Valor</label>
                                 <button class="cart-tudo" type="button" id="btn-tudo">Retirar tudo</button>
                             </div>
-                            <input class="input" id="valor" inputmode="numeric" placeholder="R$ 0,00" autocomplete="off">
+                            <input class="input" id="valor" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off">
                             <p class="hint" id="minimo">Valor mínimo por saque: —</p>
                         </div>
+
+                        <dl class="cart-calculo" id="calculo" aria-live="polite">
+                            <div><dt>Valor retirado do saldo</dt><dd id="calc-valor">R$ 0,00</dd></div>
+                            <div><dt id="calc-taxa-rotulo">Taxa de saque</dt><dd id="calc-taxa">− R$ 0,00</dd></div>
+                            <div class="cart-calculo-total"><dt>Você recebe no Pix</dt><dd id="calc-liquido">R$ 0,00</dd></div>
+                        </dl>
 
                         <div class="field">
                             <label class="label" for="tipo-chave">Tipo de chave Pix</label>
@@ -108,6 +114,15 @@
                         <button class="btn btn-orange btn-block" type="submit" id="btn-retirar" disabled>Retirar</button>
                         <p class="hint cart-nota">A transferência cai na conta da chave Pix informada. Confira a chave antes de confirmar: o valor não pode ser devolvido pela GoatWork.</p>
                     </form>
+
+                    <section class="card-outline cart-faixas">
+                        <h3>Taxa de saque</h3>
+                        <p>A taxa é descontada do valor retirado e diminui conforme o valor do saque.</p>
+                        <table class="cart-faixas-tabela">
+                            <thead><tr><th>Valor do saque</th><th>Taxa</th></tr></thead>
+                            <tbody id="faixas"></tbody>
+                        </table>
+                    </section>
                 </aside>
             </div>
         </div>

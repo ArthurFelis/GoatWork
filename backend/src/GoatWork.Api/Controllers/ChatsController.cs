@@ -15,6 +15,10 @@ public class ChatsController : BaseApiController
     [HttpGet]
     public async Task<ActionResult<List<ConversaResumoDto>>> Listar() => Ok(await _chats.ListarAsync(Usuario));
 
+    /// <summary>Quantidade de mensagens novas (número ao lado de "Mensagens").</summary>
+    [HttpGet("nao-lidas")]
+    public async Task<ActionResult<NaoLidasDto>> NaoLidas() => Ok(await _chats.NaoLidasAsync(Usuario));
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ChatDto>> Obter(int id) => Ok(await _chats.ObterAsync(Usuario, id));
 

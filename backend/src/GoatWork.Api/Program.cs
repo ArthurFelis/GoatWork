@@ -89,6 +89,12 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+// ------------------------------------------------------------------ Colunas novas em banco antigo
+using (var escopo = app.Services.CreateScope())
+{
+    await AtualizadorBanco.AtualizarAsync(escopo.ServiceProvider.GetRequiredService<AppDbContext>());
+}
+
 // ------------------------------------------------------------------ Dados iniciais
 if (config.GetValue("Seed:Executar", true))
 {

@@ -26,5 +26,6 @@ public class EntregasController : BaseApiController
 
     [Authorize(Roles = "CLIENTE")]
     [HttpPost("{id:int}/rejeitar")]
-    public async Task<ActionResult<EntregasContratoDto>> Rejeitar(int id) => Ok(await _entregas.RejeitarAsync(Usuario, id));
+    public async Task<ActionResult<EntregasContratoDto>> Rejeitar(int id, RejeitarEntregaRequest req) =>
+        Ok(await _entregas.RejeitarAsync(Usuario, id, req));
 }

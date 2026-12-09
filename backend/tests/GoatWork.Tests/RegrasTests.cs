@@ -127,3 +127,38 @@ public class CarteiraTests
     public void Mascara_a_chave_pix_no_historico(GoatWork.Domain.Enums.TipoChavePix tipo, string chave, string esperado) =>
         Assert.Equal(esperado, CarteiraService.MascararChave(tipo, chave));
 }
+
+public class TaxaSaqueTests
+{
+    [Theory]
+    [InlineData(100, 8)]
+    [InlineData(3000, 8)]
+    [InlineData(3000.01, 7)]
+    [InlineData(5000, 7)]
+    [InlineData(10000, 6)]
+    [InlineData(20000, 5)]
+    [InlineData(50000, 4)]
+    [InlineData(50000.01, 3)]
+    public void Percentual_por_faixa(double valor, double percentual) =>
+        Assert.Equal((decimal)percentual, TaxaSaque.Percentual((decimal)valor));
+
+    [Fact]
+    public void Calcula_taxa_e_liquido()
+    {
+        var (percentual, taxa, liquido) = TaxaSaque.Calcular(1000m);
+        Assert.Equal(8m, percentual);
+        Assert.Equal(80m, taxa);
+        Assert.Equal(920m, liquido);
+    }
+
+    [Fact]
+    public void Gera_um_pdf_valido()
+    {
+        var pdf = new PdfSimples();
+        pdf.Texto(40, 800, 12, "Comprovante · ação (teste)");
+        var bytes = pdf.Gerar();
+        var texto = System.Text.Encoding.ASCII.GetString(bytes);
+        Assert.StartsWith("%PDF-1.4", texto);
+        Assert.EndsWith("%%EOF\n", texto);
+    }
+}

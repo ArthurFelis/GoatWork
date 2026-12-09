@@ -1,6 +1,7 @@
 import { RAIZ, pagina, usuarioAtual, limparSessao } from '../utils/storage.js';
 import { esc } from '../utils/formatadores.js';
 import { botaoTemaHtml, ligarBotaoTema } from './tema.js';
+import { naoLidas } from '../api/chats.js';
 
 // Menus de cada perfil, exatamente como nas telas do Figma
 const MENUS = {
@@ -32,6 +33,23 @@ const MENUS = {
 /**
  * @param {string} ativo chave do item de menu destacado (ex.: "mensagens")
  */
+let timerContador = null;
+
+/** Mostra o número de mensagens novas ao lado de "Mensagens" (some quando é zero). */
+export async function atualizarContadorMensagens() {
+    const contador = document.querySelector('[data-nao-lidas]');
+    if (!contador) return null;
+    try {
+        const dados = await naoLidas();
+        contador.textContent = dados.total > 99 ? '99+' : String(dados.total);
+        contador.hidden = dados.total === 0;
+        contador.setAttribute('aria-label', `${dados.total} ${dados.total === 1 ? 'mensagem nova' : 'mensagens novas'}`);
+        return dados;
+    } catch {
+        return null;
+    }
+}
+
 export function carregarNavbar(ativo = '') {
     const alvo = document.querySelector('#navbar');
     if (!alvo) return;
@@ -40,7 +58,8 @@ export function carregarNavbar(ativo = '') {
     const menu = MENUS[usuario?.tipo ?? 'VISITANTE'] ?? MENUS.VISITANTE;
 
     const links = menu.map(([chave, texto, arquivo]) => `
-        <a href="${pagina(arquivo)}" ${chave === ativo ? 'aria-current="page"' : ''}>${texto}</a>`).join('');
+        <a href="${pagina(arquivo)}" ${chave === ativo ? 'aria-current="page"' : ''}>${texto}${chave === 'mensagens' && usuario
+            ? '<span class="gw-contador" data-nao-lidas hidden></span>' : ''}</a>`).join('');
 
     const acoes = usuario
         ? `<div class="gw-user">
@@ -71,6 +90,12 @@ export function carregarNavbar(ativo = '') {
     `;
 
     ligarBotaoTema(alvo);
+
+    if (usuario && (usuario.tipo === 'CLIENTE' || usuario.tipo === 'TRABALHADOR')) {
+        atualizarContadorMensagens();
+        clearInterval(timerContador);
+        timerContador = setInterval(() => { if (!document.hidden) atualizarContadorMensagens(); }, 20000);
+    }
 
     const toggle = alvo.querySelector('.gw-menu-toggle');
     const nav = alvo.querySelector('.gw-nav-links');

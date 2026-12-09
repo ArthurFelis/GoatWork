@@ -29,7 +29,7 @@ export async function carregarConversas(alvo, { usuario, ativo = null, idPedidoI
     for (const c of chats) {
         itens.push(`
             <li><a class="conversa ${ativo === c.idChat ? 'is-active' : ''}" href="chat.html?chat=${c.idChat}">
-                <strong>${esc(c.titulo)}</strong><span>${esc(c.subtitulo)}</span>
+                <strong>${esc(c.titulo)}${c.naoLidas && ativo !== c.idChat ? `<span class="conversa-contador" aria-label="${c.naoLidas} novas">${c.naoLidas}</span>` : ''}</strong><span>${esc(c.subtitulo)}</span>
             </a></li>`);
     }
 

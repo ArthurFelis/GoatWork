@@ -227,6 +227,9 @@ public class AppDbContext : DbContext, IAppDbContext
             e.ToTable("saque");
             e.HasKey(x => x.IdSaque);
             e.Property(x => x.Valor).HasPrecision(12, 2);
+            e.Property(x => x.TaxaPercentual).HasPrecision(5, 2);
+            e.Property(x => x.ValorTaxa).HasPrecision(12, 2);
+            e.Property(x => x.ValorLiquido).HasPrecision(12, 2);
             e.Property(x => x.TipoChave).HasConversion<string>();
             e.Property(x => x.ChavePix).HasMaxLength(140);
             e.Property(x => x.Status).HasConversion<string>();

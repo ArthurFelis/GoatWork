@@ -72,9 +72,9 @@ O GoatWork resolve cada dor com um mecanismo específico:
 
 O diagrama abaixo mostra o fluxo principal em três raias: **Cliente**, **Plataforma (sistema + IA)** e **Trabalhador autônomo**.
 
-![Fluxo do GoatWork](./diagramas/escopo-GoatWork.drawio.png)
+![Fluxo do GoatWork](./docs/diagramas/escopo-GoatWork.drawio.png)
 
-> Arquivo editável: [`diagramas/escopo-GoatWork.drawio`](./diagramas/escopo-GoatWork.drawio)
+> Arquivo editável: [`docs/diagramas/escopo-GoatWork.drawio`](./docs/diagramas/escopo-GoatWork.drawio)
 
 <details>
 <summary>📝 Ver o mesmo fluxo em versão texto (Mermaid)</summary>
@@ -94,7 +94,7 @@ flowchart TD
     K --> L[Plataforma retém o valor em custódia]
     L --> M[Trabalhador executa o serviço]
     M --> N{Serviço aprovado?}
-    N -- Sim --> O[Plataforma libera o pagamento, descontando a taxa]
+    N -- Sim --> O[Plataforma libera o valor na carteira do trabalhador]
     N -- Não --> P[Disputa: administrador analisa chat e contrato]
     P --> O
     O --> Q[Trabalhador recebe o pagamento]
@@ -142,7 +142,7 @@ flowchart TD
 - Bloqueio e marcação de mensagens com contato externo
 - Gestão de custódia e liberação de pagamentos
 - Mediação de disputas com decisão registrada
-- Cobrança automática da taxa da plataforma
+- Cobrança automática da taxa de saque, por faixa de valor
 
 ---
 
@@ -163,7 +163,7 @@ flowchart TD
 3. **Chat condicionado**: o chat só existe se o convite tiver status `ACEITO`. Mensagens com contato externo são marcadas em `MENSAGEM.bloqueada`.
 4. **Contrato válido**: o contrato só tem validade quando `aceite_cliente_em` e `aceite_trabalhador_em` estão preenchidos.
 5. **Pagamento protegido**: o pagamento fica `EM_CUSTODIA` e só é `LIBERADO` após a entrega ser **aprovada** ou a disputa ser **decidida por um administrador**.
-6. **Cálculo do repasse**: `valor_liquido = valor_total − valor_taxa`.
+6. **Taxa única**: o serviço é repassado integralmente para a carteira do trabalhador; a taxa é cobrada uma única vez, no saque (`saque.valor_liquido = saque.valor − saque.valor_taxa`).
 7. **Avaliação justa**: cada usuário só pode avaliar a outra parte de um contrato **concluído**, com uma avaliação por avaliador por contrato.
 8. **Nova entrega**: se uma entrega for rejeitada, o trabalhador pode enviar outra no mesmo contrato.
 
@@ -179,7 +179,7 @@ O banco foi modelado em **19 entidades**, organizadas pelas 5 fases do fluxo.
 
 O DER segue o fluxo do sistema, de cima para baixo (fases 1 a 5). Caixas tracejadas são repetições de uma entidade já mostrada, usadas só para evitar linhas cruzadas, e as linhas animadas indicam o caminho principal do serviço.
 
-![DER do GoatWork](./diagramas/DER.GoatWork.png)
+![DER do GoatWork](./docs/diagramas/DER.GoatWork.png)
 
 ### 8.2 MER – Entidades e atributos
 
@@ -262,16 +262,14 @@ O DER segue o fluxo do sistema, de cima para baixo (fases 1 a 5). Caixas traceja
 
 ## 💰 Modelo de receita
 
-A plataforma cobra uma **taxa percentual sobre cada serviço contratado**, descontada automaticamente no momento da liberação do pagamento.
+A plataforma cobra **uma única taxa, no momento do saque**: o valor do serviço entra inteiro na carteira do trabalhador e a taxa é descontada quando ele retira o dinheiro, conforme a faixa do valor retirado (tabela na seção "Como rodar").
 
 ```
-Exemplo (taxa ilustrativa de 10%):
-Valor acordado ........ R$ 500,00
-Taxa da plataforma .... R$  50,00
-Trabalhador recebe .... R$ 450,00
+Exemplo:
+Serviço aprovado ......... R$ 500,00  → entra inteiro na carteira
+Saque de R$ 500,00 (8%) .. R$  40,00  de taxa
+Trabalhador recebe ....... R$ 460,00  no Pix
 ```
-
-O percentual fica registrado em cada contrato (`taxa_plataforma_perc`), o que permite ajustar a política de taxas sem afetar contratos antigos.
 
 ---
 
@@ -293,20 +291,29 @@ O percentual fica registrado em cada contrato (`taxa_plataforma_perc`), o que pe
 ```
 GoatWork/
 ├── README.md
-├── MER-GoatWork.md
-└── diagramas/
-    ├── DER.GoatWork.png
-    ├── escopo-GoatWork.drawio
-    └── escopo-GoatWork.png
+├── backend/      API .NET 8 (Api, Application, Domain, Infrastructure) e testes
+├── frontend/     telas em HTML, CSS e JavaScript
+├── database/
+│   ├── GoatWork.sql               cria o banco completo
+│   └── scripts/
+│       ├── 02-seed.sql            dados de exemplo
+│       └── 03-atualizar-banco.sql atualiza um banco criado com versão anterior
+└── docs/
+    ├── ESTRUTURA.md
+    ├── MER-GoatWork.md
+    └── diagramas/
+        ├── DER.GoatWork.png
+        ├── escopo-GoatWork.drawio
+        └── escopo-GoatWork.drawio.png
 ```
 
 | Arquivo | Conteúdo |
 |---|---|
 | `README.md` | Visão geral do projeto (este documento) |
-| `MER-GoatWork.md` | Modelo Entidade-Relacionamento em arquivo próprio (entidades, atributos, relacionamentos e regras) |
-| `diagramas/escopo-GoatWork.drawio` | Fluxograma do sistema com raias: Cliente, Plataforma (sistema + IA) e Trabalhador |
-| `diagramas/DER-GoatWork.drawio` | Diagrama Entidade-Relacionamento organizado nas 5 fases do fluxo |
-| `diagramas/*.png` | Imagens exportadas dos diagramas, exibidas neste README |
+| `docs/MER-GoatWork.md` | Modelo Entidade-Relacionamento (entidades, atributos, relacionamentos e regras) |
+| `docs/ESTRUTURA.md` | Organização das pastas e camadas do código |
+| `docs/diagramas/escopo-GoatWork.drawio` | Fluxograma do sistema com raias: Cliente, Plataforma (sistema + IA) e Trabalhador |
+| `docs/diagramas/*.png` | Imagens exportadas dos diagramas, exibidas neste README |
 
 > Os arquivos `.drawio` abrem em [app.diagrams.net](https://app.diagrams.net) ou na extensão Draw.io do VS Code. Ao alterar um diagrama, exporte a imagem de novo e substitua o `.png` correspondente.
 
@@ -317,15 +324,33 @@ GoatWork/
 **Pré-requisitos:** .NET 8 SDK e MySQL 8.
 
 1. Crie o banco: rode `database/GoatWork.sql` e depois `database/scripts/02-seed.sql`.
-   (Já tinha o banco de uma versão anterior? Rode os scripts de migração que ainda não rodou, em ordem: `04-migracao-orcamento.sql`, `05-migracao-cnpj.sql`, `06-migracao-carteira.sql`.)
-   (Banco criado com a versão antiga do script? Rode `database/scripts/03-migracao-colunas-telas.sql`.)
+   (Já tinha o banco de uma versão anterior? Não precisa fazer nada: ao iniciar, a API cria sozinha as tabelas e colunas que faltam e mostra no terminal o que foi atualizado.)
 2. Ajuste `backend/src/GoatWork.Api/appsettings.json`: senha do MySQL em `ConnectionStrings:GoatWork` e uma `Jwt:Key` com 32+ caracteres.
 3. Na pasta `backend/`: `dotnet run --project src/GoatWork.Api`
 4. Abra **http://localhost:5080** — a API também serve o front-end (Swagger em `/swagger`).
 
 **Como o contrato é gerado:** no chat, o profissional clica em **Enviar orçamento** (valor, data, horário e local). O contrato sai pronto e já assinado por ele; o cliente revisa, assina (ou recusa e o profissional envia outro) e paga.
 
-**Carteira do trabalhador:** em **Carteira** (menu do trabalhador) aparecem o saldo disponível (valores liberados após a aprovação das entregas, já sem a taxa), o que ainda está em custódia e o histórico. O saque é via Pix (simulado; a chave `falha@goatwork.com` sempre falha, para testar o erro). Valor mínimo: `Plataforma:SaqueMinimo` (padrão R$ 10,00).
+**Carteira do trabalhador:** em **Carteira** (menu do trabalhador) aparecem o saldo disponível (valores liberados após a aprovação das entregas, sem nenhum desconto), o que ainda está em custódia e o histórico. O saque é via Pix (simulado; a chave `falha@goatwork.com` sempre falha, para testar o erro). Valor mínimo: `Plataforma:SaqueMinimo` (padrão R$ 10,00).
+
+**Taxa de saque (a única taxa da plataforma):** descontada do valor retirado, conforme a faixa do saque. A tela da carteira mostra a tabela e calcula a taxa e o valor líquido enquanto o trabalhador digita.
+
+| Valor do saque | Taxa |
+|---|---|
+| Até R$ 3.000 | 8% |
+| R$ 3.000,01 a R$ 5.000 | 7% |
+| R$ 5.000,01 a R$ 10.000 | 6% |
+| R$ 10.000,01 a R$ 20.000 | 5% |
+| R$ 20.000,01 a R$ 50.000 | 4% |
+| Acima de R$ 50.000 | 3% |
+
+Cada saque pago gera um **comprovante em PDF**, aberto pelo botão "PDF" ao lado do saque no extrato (rota `GET /api/carteira/saques/{id}/comprovante`).
+
+**Comparar ofertas:** quando mais de um profissional aceita o mesmo pedido, o cliente abre **Pedidos e contratos → Comparar ofertas** e vê, lado a lado, os orçamentos (valor, data, horário e local) de cada um, com o menor valor destacado.
+
+**Recusa de entrega:** o cliente precisa escrever o motivo; o profissional vê o motivo na tela de entrega e no chat.
+
+**Mensagens novas:** o número ao lado de "Mensagens" no cabeçalho mostra quantas mensagens ainda não foram lidas (atualiza a cada 20 segundos).
 
 **Modo escuro:** botão da lua/sol na barra de navegação, em todas as telas. A escolha fica salva no navegador; sem escolha, segue o tema do sistema.
 

@@ -53,8 +53,6 @@ function render(r) {
     $('#total').textContent = moeda(r.valorTotal);
     $('#valor-pix').textContent = moeda(r.valorTotal);
     $('#v-servico').textContent = moeda(r.valorTotal);
-    $('#t-taxa').textContent = `Taxa da plataforma (${Number(r.taxaPerc).toLocaleString('pt-BR')}%)`;
-    $('#v-taxa').textContent = moeda(r.valorTaxa);
     $('#v-liquido').textContent = moeda(r.valorLiquido);
     $('#pix-codigo').value = r.pixCopiaECola;
     $('#servico').textContent = `${r.servico.replace(/\.$/, '')} · ${r.trabalhador} · ${data(r.prazo)}`;

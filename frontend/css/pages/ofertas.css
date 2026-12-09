@@ -1,0 +1,110 @@
+/* Tela "Comparar ofertas" (cliente) */
+.of-resumo {
+    margin-bottom: 22px;
+}
+
+.of-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+}
+
+.of-lista > .loading,
+.of-lista > .empty {
+    grid-column: 1 / -1;
+}
+
+.of-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px 21px 20px;
+    border: 1px solid var(--gw-border);
+    border-radius: var(--gw-radius);
+    background: var(--gw-surface);
+}
+
+.of-card.is-melhor {
+    border-color: var(--gw-orange);
+    box-shadow: 0 0 0 3px rgba(254, 137, 60, 0.16);
+}
+
+.of-card.is-encerrada {
+    opacity: 0.7;
+}
+
+.of-topo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.of-topo strong {
+    display: block;
+    color: var(--gw-brown);
+    font-size: 15.5px;
+}
+
+.of-topo span:not(.avatar) {
+    color: var(--gw-muted-2);
+    font-size: 12.5px;
+}
+
+.of-selos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.of-valor {
+    font-family: var(--font-display);
+    color: var(--gw-brown);
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.of-sem-valor {
+    color: var(--gw-muted-2);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.of-dados {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--gw-cream);
+    font-size: 13px;
+}
+
+.of-dados div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.of-dados dt {
+    color: var(--gw-muted-2);
+}
+
+.of-dados dd {
+    margin: 0;
+    color: var(--gw-ink);
+    font-weight: 700;
+    text-align: right;
+}
+
+.of-acoes {
+    display: grid;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.of-acoes-linha {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+}

@@ -138,9 +138,15 @@
 
 .cart-confirmar-acoes {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 1fr;
     gap: 8px;
     margin-top: 12px;
+}
+
+.cart-confirmar-acoes .btn {
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
 }
 
 .cart-nota {
@@ -164,5 +170,139 @@
 .cart-valor.is-falhou {
     color: var(--gw-muted-2);
     text-decoration: line-through;
+    font-weight: 600;
+}
+
+/* Cálculo da taxa de saque */
+.cart-calculo {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--gw-cream);
+    font-size: 13px;
+}
+
+.cart-calculo div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.cart-calculo dt {
+    color: var(--gw-muted-2);
+}
+
+.cart-calculo dd {
+    margin: 0;
+    color: var(--gw-ink);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cart-calculo .cart-calculo-total {
+    padding-top: 7px;
+    border-top: 1px solid var(--gw-border);
+}
+
+.cart-calculo .cart-calculo-total dt,
+.cart-calculo .cart-calculo-total dd {
+    color: var(--gw-brown);
+    font-size: 14.5px;
+    font-weight: 800;
+}
+
+.cart-calculo--confirmar {
+    margin: 12px 0 0;
+    background: var(--gw-surface);
+}
+
+
+/* Faixas de taxa */
+.cart-faixas h3 {
+    margin-bottom: 6px;
+    font-size: 16px;
+}
+
+.cart-faixas p {
+    margin: 0 0 12px;
+    color: var(--gw-muted-2);
+    font-size: 13px;
+}
+
+.cart-faixas-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.cart-faixas-tabela th {
+    padding: 0 0 6px;
+    color: var(--gw-muted-2);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.cart-faixas-tabela td {
+    padding: 7px 0;
+    border-top: 1px solid var(--gw-border);
+    color: var(--gw-ink);
+}
+
+.cart-faixas-tabela th:last-child,
+.cart-faixas-tabela td:last-child {
+    font-weight: 800;
+    text-align: right;
+}
+
+/* Comprovante no extrato */
+.cart-col-comp,
+.table td.cart-comp {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.cart-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid var(--gw-border);
+    border-radius: 999px;
+    background: var(--gw-surface);
+    color: var(--gw-brown);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.cart-pdf::before {
+    content: "";
+    width: 10px;
+    height: 12px;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+}
+
+.cart-pdf:hover {
+    border-color: var(--gw-orange);
+}
+
+.cart-pdf.is-loading {
+    opacity: 0.6;
+}
+
+.cart-sem-comp {
+    color: var(--gw-muted-2);
+}
+
+.cart-valor-det {
+    display: block;
+    color: var(--gw-muted-2);
+    font-size: 11.5px;
     font-weight: 600;
 }

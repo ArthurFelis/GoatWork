@@ -145,3 +145,96 @@
 .en-estado .btn {
     margin-top: 14px;
 }
+
+.en-ico--rejeitada {
+    background: var(--gw-red-bg);
+    color: var(--gw-red);
+}
+
+.en-motivo-hist {
+    display: block;
+    margin-top: 4px;
+    padding: 7px 10px;
+    border-left: 3px solid var(--gw-red-border);
+    border-radius: 0 8px 8px 0;
+    background: var(--gw-red-bg);
+    color: var(--gw-ink);
+    font-size: 12.5px;
+}
+
+.en-recusa {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--gw-red-border);
+    border-radius: 12px;
+    background: var(--gw-red-bg);
+    font-size: 13.5px;
+}
+
+.en-recusa strong {
+    color: var(--gw-red);
+    font-size: 14.5px;
+}
+
+.en-recusa p {
+    margin: 0;
+    color: var(--gw-ink);
+    white-space: pre-line;
+}
+
+.en-recusa span {
+    color: var(--gw-muted-2);
+    font-size: 12.5px;
+}
+
+.en-rejeitar {
+    display: grid;
+    gap: 8px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--gw-border);
+}
+
+.en-rejeitar .textarea {
+    min-height: 120px;
+}
+
+.en-rejeitar[hidden],
+.actions[hidden] {
+    display: none;
+}
+
+/* Opção de resolver pelo chat */
+.en-opcao-chat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-bottom: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--gw-blue-soft);
+    font-size: 13px;
+}
+
+.en-opcao-chat strong {
+    display: block;
+    color: var(--gw-navy-text);
+    font-size: 13.5px;
+}
+
+.en-opcao-chat span {
+    color: var(--gw-ink);
+}
+
+.en-rejeitar-acoes {
+    flex-wrap: wrap;
+}
+
+.en-recusa-chat {
+    justify-self: start;
+    margin-top: 6px;
+}

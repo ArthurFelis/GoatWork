@@ -1,4 +1,4 @@
-import { carregarNavbar } from '../components/navbar.js';
+import { atualizarContadorMensagens, carregarNavbar } from '../components/navbar.js';
 import { carregarFooter } from '../components/footer.js';
 import { toast, erro as toastErro, comCarregamento } from '../components/toast.js';
 import { carregarConversas } from '../components/conversas.js';
@@ -20,6 +20,7 @@ const formOrcamento = $('#form-orcamento');
 let idChat = Number(param('chat')) || null;
 let chat = null;
 let assinatura = '';
+let totalNaoLidas = 0;
 
 aplicarMascara($('#orc-valor'), mascaraMoeda);
 
@@ -101,6 +102,7 @@ function cardProposta() {
                     <button class="btn btn-outline" type="button" id="btn-recusar">Recusar</button>
                     <a class="btn btn-primary" href="contrato.html?id=${p.idContrato}">Ver contrato e assinar</a>
                 </div>
+                <a class="link card-comparar" href="ofertas.html?pedido=${chat.idPedido}">Comparar com as ofertas de outros profissionais →</a>
             </div>`;
     }
     return `
@@ -246,6 +248,8 @@ async function abrir() {
         chat = await obterChat(idChat);
         assinatura = '';
         render();
+        // abrir a conversa marca as mensagens como lidas: atualiza o número do cabeçalho
+        totalNaoLidas = (await atualizarContadorMensagens())?.total ?? totalNaoLidas;
     } catch (e) {
         corpo.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
     }
@@ -259,6 +263,12 @@ async function atualizar() {
         if (assinar(novo) !== assinatura) {
             chat = novo;
             render();
+        }
+        // mensagens novas em outras conversas: atualiza o número no cabeçalho e na lista
+        const contagem = await atualizarContadorMensagens();
+        if (contagem && contagem.total !== totalNaoLidas) {
+            totalNaoLidas = contagem.total;
+            carregarConversas($('#conversas'), { usuario, ativo: idChat }).catch(() => {});
         }
     } catch { /* tenta de novo no próximo ciclo */ }
 }

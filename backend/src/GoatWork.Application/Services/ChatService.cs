@@ -44,7 +44,8 @@ public class ChatService
                 var etapa = c.Contrato is { AceiteClienteEm: not null } ? $"Contrato {c.Contrato.Numero}"
                     : c.Contrato is not null ? "Orçamento enviado"
                     : c.Status == StatusChat.ABERTO ? "Em negociação" : "Encerrado";
-                return new ConversaResumoDto(c.IdChat, OutraParte(c, usuario), $"{etapa} · Pedido {Texto.NumeroPedido(c.Convite.IdPedido)}", ultima);
+                return new ConversaResumoDto(c.IdChat, OutraParte(c, usuario), $"{etapa} · Pedido {Texto.NumeroPedido(c.Convite.IdPedido)}",
+                    ultima, ContarNaoLidas(c, usuario));
             })
             .OrderByDescending(c => c.UltimaAtividade)
             .ToList();
@@ -53,7 +54,53 @@ public class ChatService
     public async Task<ChatDto> ObterAsync(UsuarioLogado usuario, int idChat)
     {
         var chat = await CarregarAsync(usuario, idChat);
+        // Abrir a conversa conta como leitura de tudo que já chegou
+        if (MarcarComoLida(chat, usuario)) await _db.SaveChangesAsync();
         return ParaDto(chat, usuario);
+    }
+
+    /// <summary>Número de mensagens novas, no total e por conversa.</summary>
+    public async Task<NaoLidasDto> NaoLidasAsync(UsuarioLogado usuario)
+    {
+        var id = usuario.Id;
+        var porChat = usuario.EhTrabalhador
+            ? await _db.Chats
+                .Where(c => c.Convite.IdTrabalhador == id)
+                .Select(c => new NaoLidasChatDto(c.IdChat,
+                    c.Mensagens.Count(m => m.IdRemetente != id && !m.Bloqueada && m.IdMensagem > c.LidaTrabalhadorAte)))
+                .ToListAsync()
+            : await _db.Chats
+                .Where(c => c.Convite.Pedido.IdCliente == id)
+                .Select(c => new NaoLidasChatDto(c.IdChat,
+                    c.Mensagens.Count(m => m.IdRemetente != id && !m.Bloqueada && m.IdMensagem > c.LidaClienteAte)))
+                .ToListAsync();
+
+        var comNovas = porChat.Where(x => x.Quantidade > 0).ToList();
+        return new NaoLidasDto(comNovas.Sum(x => x.Quantidade), comNovas);
+    }
+
+    private static int ContarNaoLidas(Chat c, UsuarioLogado u)
+    {
+        var lidaAte = u.EhTrabalhador ? c.LidaTrabalhadorAte : c.LidaClienteAte;
+        return c.Mensagens.Count(m => m.IdRemetente != u.Id && !m.Bloqueada && m.IdMensagem > lidaAte);
+    }
+
+    /// <summary>Marca todas as mensagens como vistas pela parte que está com a conversa aberta.</summary>
+    private static bool MarcarComoLida(Chat c, UsuarioLogado u)
+    {
+        if (u.EhAdmin || c.Mensagens.Count == 0) return false;
+        var ultima = c.Mensagens.Max(m => m.IdMensagem);
+        if (u.EhTrabalhador)
+        {
+            if (c.LidaTrabalhadorAte >= ultima) return false;
+            c.LidaTrabalhadorAte = ultima;
+        }
+        else
+        {
+            if (c.LidaClienteAte >= ultima) return false;
+            c.LidaClienteAte = ultima;
+        }
+        return true;
     }
 
     public async Task<ChatDto> EnviarAsync(UsuarioLogado usuario, int idChat, EnviarMensagemRequest req)
@@ -72,6 +119,8 @@ public class ChatService
             DataHora = DateTime.Now
         });
         await _db.SaveChangesAsync();
+        // quem envia já viu a conversa até a própria mensagem
+        if (MarcarComoLida(chat, usuario)) await _db.SaveChangesAsync();
         return ParaDto(chat, usuario);
     }
 

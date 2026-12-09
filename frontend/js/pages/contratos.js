@@ -1,7 +1,8 @@
 import { carregarNavbar } from '../components/navbar.js';
 import { carregarFooter } from '../components/footer.js';
 import { listarContratos } from '../api/contratos.js';
-import { listarPedidos } from '../api/pedidos.js';
+import { cancelarPedido, listarPedidos } from '../api/pedidos.js';
+import { toast, erro as toastErro, comCarregamento } from '../components/toast.js';
 import { exigirUsuario } from '../utils/storage.js';
 import { esc, moeda, quando } from '../utils/formatadores.js';
 
@@ -69,13 +70,60 @@ function cardPedido(p) {
         meta += `enviado ${quando(p.dataCriacao)}`;
         acao = seta('Ver briefing', `revisao-briefing.html?pedido=${p.id}`);
     }
+    const comparar = p.qtdNegociacoes > 1 || p.qtdOfertas > 0
+        ? `<a class="link pedido-comparar" href="ofertas.html?pedido=${p.id}">Comparar ofertas (${Math.max(p.qtdNegociacoes, p.qtdOfertas)}) →</a>`
+        : '';
     return `
         <article class="pedido-card">
-            <div class="pedido-topo"><h3>${esc(p.titulo)}</h3>${badge}</div>
+            <div class="pedido-topo">
+                <h3>${esc(p.titulo)}</h3>
+                <div class="pedido-topo-dir">
+                    ${badge}
+                    <button class="pedido-lixeira" type="button" data-excluir="${p.id}" aria-label="Excluir pedido" title="Excluir pedido">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
             <p class="pedido-meta">${meta}</p>
             ${acao}
+            ${comparar}
+            <div class="pedido-excluir">
+                <div class="pedido-excluir-confirmar" hidden>
+                    <p>Excluir este pedido?${p.qtdNegociacoes > 0 ? ' As negociações abertas serão encerradas e os profissionais serão avisados no chat.' : ''}</p>
+                    <div class="pedido-excluir-acoes">
+                        <button class="btn btn-secondary btn-sm" type="button" data-manter>Manter</button>
+                        <button class="btn btn-danger btn-sm" type="button" data-confirmar-exclusao="${p.id}">Sim, excluir</button>
+                    </div>
+                </div>
+            </div>
         </article>`;
 }
+
+// "Excluir pedido": pede confirmação no próprio card antes de excluir
+$('#pedidos').addEventListener('click', (e) => {
+    const card = e.target.closest('.pedido-card');
+    if (!card) return;
+    const caixa = card.querySelector('.pedido-excluir-confirmar');
+    if (e.target.closest('[data-excluir]')) {
+        caixa.hidden = !caixa.hidden;
+    } else if (e.target.closest('[data-manter]')) {
+        caixa.hidden = true;
+    } else {
+        const confirmar = e.target.closest('[data-confirmar-exclusao]');
+        if (!confirmar) return;
+        comCarregamento(confirmar, async () => {
+            try {
+                await cancelarPedido(Number(confirmar.dataset.confirmarExclusao));
+                toast('Pedido excluído.');
+                await carregar();
+            } catch (err) {
+                toastErro(err);
+            }
+        });
+    }
+});
 
 async function carregar() {
     if (ehCliente) {

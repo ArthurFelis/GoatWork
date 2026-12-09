@@ -455,3 +455,24 @@ a.conversa:hover {
         align-items: stretch;
     }
 }
+
+.conversa-contador {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--gw-orange);
+    color: #0c1e44;
+    font-size: 11px;
+    font-weight: 800;
+    vertical-align: 1px;
+}
+
+.card-comparar {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 13px;
+}

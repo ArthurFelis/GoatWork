@@ -97,7 +97,30 @@ public record PedidoDto(
     int? IdChat,
     string? TrabalhadorAceito,
     int? IdContrato,
-    bool TemBriefing);
+    bool TemBriefing,
+    int QtdNegociacoes,
+    int QtdOfertas);
+
+/// <summary>Uma oferta (negociação) de um profissional para o pedido: tela "Comparar ofertas".</summary>
+public record OfertaDto(
+    int IdChat,
+    int IdTrabalhador,
+    string Trabalhador,
+    string Iniciais,
+    string? Profissao,
+    decimal Nota,
+    int Servicos,
+    bool Verificado,
+    string Situacao,
+    int? IdContrato,
+    string? NumeroContrato,
+    decimal? Valor,
+    DateOnly? Data,
+    string? Hora,
+    string? Local,
+    DateTime UltimaAtividade);
+
+public record OfertasPedidoDto(PedidoDto Pedido, List<OfertaDto> Ofertas);
 
 public record MensagemIaDto(int Id, string Remetente, string Conteudo, DateTime DataHora);
 
@@ -142,7 +165,12 @@ public record ConviteDto(
     decimal? Orcamento,
     int? IdChat);
 
-public record ConversaResumoDto(int IdChat, string Titulo, string Subtitulo, DateTime UltimaAtividade);
+public record ConversaResumoDto(int IdChat, string Titulo, string Subtitulo, DateTime UltimaAtividade, int NaoLidas);
+
+/// <summary>Contador de mensagens novas (número ao lado de "Mensagens" no cabeçalho).</summary>
+public record NaoLidasChatDto(int IdChat, int Quantidade);
+
+public record NaoLidasDto(int Total, List<NaoLidasChatDto> PorChat);
 
 public record MensagemDto(int Id, string Remetente, bool Minha, string Conteudo, bool Bloqueada, DateTime DataHora);
 
@@ -239,10 +267,14 @@ public record PagamentoResumoDto(
 
 public record PagarRequest(string Metodo, string? NumeroCartao, string? NomeCartao, string? Validade, string? Cvv);
 
-public record EntregaDto(int Id, int Numero, string Descricao, DateTime DataEntrega, string Status);
+public record EntregaDto(int Id, int Numero, string Descricao, DateTime DataEntrega, string Status, string? MotivoRejeicao);
+
+/// <summary>"Rejeitar entrega": o cliente explica o motivo, que aparece para o trabalhador.</summary>
+public record RejeitarEntregaRequest(string Motivo);
 
 public record EntregasContratoDto(
     int IdContrato,
+    int IdChat,
     string NumeroContrato,
     string StatusContrato,
     string MeuPapel,
@@ -309,7 +341,18 @@ public record AvaliarRequest(int Nota, string? Comentario);
 // Carteira do trabalhador (saldo e saques)
 // ---------------------------------------------------------------------
 
-public record MovimentacaoDto(string Tipo, string Descricao, decimal Valor, DateTime Data, string Situacao);
+public record MovimentacaoDto(
+    string Tipo,
+    string Descricao,
+    decimal Valor,
+    DateTime Data,
+    string Situacao,
+    int? IdSaque,
+    decimal? ValorTaxa,
+    decimal? ValorLiquido);
+
+/// <summary>Faixa da taxa de saque. Ate = null significa "acima da faixa anterior".</summary>
+public record FaixaTaxaSaqueDto(decimal? Ate, decimal Percentual);
 
 public record CarteiraDto(
     decimal Disponivel,
@@ -317,6 +360,7 @@ public record CarteiraDto(
     decimal TotalRecebido,
     decimal TotalSacado,
     decimal SaqueMinimo,
+    List<FaixaTaxaSaqueDto> FaixasTaxa,
     string DocumentoTipo,
     string Documento,
     List<MovimentacaoDto> Movimentacoes);

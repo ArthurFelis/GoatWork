@@ -85,7 +85,8 @@ public class ContratoService
         var contrato = chat.Contrato;
         if (contrato is null)
         {
-            contrato = new Contrato { Chat = chat, DataGeracao = agora, TaxaPlataformaPerc = _plataforma.TaxaPercentualPadrao };
+            // Sem taxa no serviço: a única taxa é a de saque, cobrada quando o trabalhador retira da carteira
+            contrato = new Contrato { Chat = chat, DataGeracao = agora, TaxaPlataformaPerc = 0m };
             _db.Contratos.Add(contrato);
         }
         else

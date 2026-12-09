@@ -177,6 +177,9 @@ CREATE TABLE chat (
   id_convite    INT UNSIGNED NOT NULL,
   status        ENUM('ABERTO','FECHADO','BLOQUEADO') NOT NULL DEFAULT 'ABERTO',
   data_abertura DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- id da última mensagem que cada parte já viu (contador de mensagens novas)
+  lida_cliente_ate      INT UNSIGNED NOT NULL DEFAULT 0,
+  lida_trabalhador_ate  INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (id_chat),
   UNIQUE KEY uq_chat_convite (id_convite),
   CONSTRAINT fk_chat_convite FOREIGN KEY (id_convite) REFERENCES convite (id_convite)
@@ -254,6 +257,7 @@ CREATE TABLE entrega (
   descricao    TEXT     NOT NULL,
   data_entrega DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   status       ENUM('PENDENTE','APROVADA','REJEITADA') NOT NULL DEFAULT 'PENDENTE',
+  motivo_rejeicao TEXT  NULL,                    -- explicação do cliente quando recusa a entrega
   PRIMARY KEY (id_entrega),
   KEY ix_entrega_contrato (id_contrato),
   CONSTRAINT fk_entrega_contrato FOREIGN KEY (id_contrato) REFERENCES contrato (id_contrato)
@@ -312,7 +316,10 @@ CREATE TABLE avaliacao (
 CREATE TABLE saque (
   id_saque              INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   id_trabalhador        INT UNSIGNED  NOT NULL,
-  valor                 DECIMAL(12,2) NOT NULL,
+  valor                 DECIMAL(12,2) NOT NULL,          -- valor debitado do saldo
+  taxa_percentual       DECIMAL(5,2)  NOT NULL DEFAULT 0, -- taxa de saque por faixa de valor
+  valor_taxa            DECIMAL(12,2) NOT NULL DEFAULT 0,
+  valor_liquido         DECIMAL(12,2) NOT NULL DEFAULT 0, -- valor transferido ao trabalhador
   tipo_chave            ENUM('CPF','CNPJ','EMAIL','TELEFONE','ALEATORIA') NOT NULL,
   chave_pix             VARCHAR(140)  NOT NULL,
   status                ENUM('SOLICITADO','PAGO','FALHOU') NOT NULL DEFAULT 'SOLICITADO',

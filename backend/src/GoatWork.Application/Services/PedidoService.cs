@@ -91,14 +91,38 @@ public class PedidoService
         return ParaDto(p);
     }
 
+    /// <summary>
+    /// "Excluir pedido": o cliente desiste de um pedido que ainda não virou contrato assinado.
+    /// O pedido some da lista dele, as negociações abertas são encerradas (com aviso no chat)
+    /// e os orçamentos não assinados são descartados. O histórico continua guardado no banco.
+    /// </summary>
     public async Task CancelarAsync(int idCliente, int idPedido)
     {
-        var p = await _db.Pedidos.FirstOrDefaultAsync(x => x.IdPedido == idPedido)
+        var p = await _db.Pedidos
+                    .Include(x => x.Convites).ThenInclude(c => c.Chat!).ThenInclude(ch => ch.Contrato)
+                    .AsSplitQuery()
+                    .FirstOrDefaultAsync(x => x.IdPedido == idPedido)
                 ?? throw new NaoEncontradoException("Pedido não encontrado.");
         if (p.IdCliente != idCliente) throw new AcessoNegadoException();
         Validacao.Exigir(p.Status is StatusPedido.RASCUNHO or StatusPedido.EM_BRIEFING or StatusPedido.PUBLICADO,
-            "Este pedido já está em andamento e não pode ser cancelado.");
+            "Este pedido já tem contrato assinado e não pode ser excluído. Se houver problema, abra uma disputa.");
+        Validacao.Exigir(p.Convites.All(c => c.Chat?.Contrato is not { AceiteClienteEm: not null }),
+            "Este pedido já tem contrato assinado e não pode ser excluído. Se houver problema, abra uma disputa.");
+
         p.Status = StatusPedido.CANCELADO;
+        foreach (var chat in p.Convites.Select(c => c.Chat).OfType<Chat>())
+        {
+            if (chat.Contrato is not null) _db.Contratos.Remove(chat.Contrato);
+            if (chat.Status != StatusChat.ABERTO) continue;
+            chat.Status = StatusChat.FECHADO;
+            _db.Mensagens.Add(new Mensagem
+            {
+                IdChat = chat.IdChat,
+                IdRemetente = idCliente,
+                Conteudo = "O cliente excluiu este pedido. A negociação foi encerrada.",
+                DataHora = DateTime.Now
+            });
+        }
         await _db.SaveChangesAsync();
     }
 
@@ -126,6 +150,60 @@ public class PedidoService
             aceito?.Chat?.IdChat,
             aceito?.Trabalhador.Usuario.Nome,
             aceito?.Chat?.Contrato?.IdContrato,
-            p.Briefing is not null);
+            p.Briefing is not null,
+            p.Convites.Count(c => c.Status == StatusConvite.ACEITO && c.Chat is { Status: StatusChat.ABERTO }),
+            p.Convites.Count(c => c.Chat?.Contrato is not null));
+    }
+
+    /// <summary>
+    /// Tela "Comparar ofertas": todas as negociações do pedido, com o orçamento de cada profissional.
+    /// </summary>
+    public async Task<OfertasPedidoDto> OfertasAsync(int idCliente, int idPedido)
+    {
+        var p = await ComDetalhes()
+                    .Include(x => x.Convites).ThenInclude(c => c.Chat!).ThenInclude(ch => ch.Mensagens)
+                    .AsSplitQuery()
+                    .FirstOrDefaultAsync(x => x.IdPedido == idPedido)
+                ?? throw new NaoEncontradoException("Pedido não encontrado.");
+        if (p.IdCliente != idCliente) throw new AcessoNegadoException();
+
+        var ofertas = p.Convites
+            .Where(c => c.Status == StatusConvite.ACEITO && c.Chat is not null)
+            .Select(c =>
+            {
+                var chat = c.Chat!;
+                var t = c.Trabalhador;
+                var ct = chat.Contrato;
+                var situacao = ct is { Status: StatusContrato.CANCELADO } ? "ENCERRADA"
+                    : ct is { AceiteClienteEm: not null } ? "CONTRATADA"
+                    : ct is not null ? "ORCAMENTO_RECEBIDO"
+                    : chat.Status == StatusChat.ABERTO ? "EM_NEGOCIACAO" : "ENCERRADA";
+                var ultima = chat.Mensagens.Count == 0 ? chat.DataAbertura : chat.Mensagens.Max(m => m.DataHora);
+                return new OfertaDto(
+                    chat.IdChat,
+                    t.IdUsuario,
+                    t.Usuario.Nome,
+                    Texto.Iniciais(t.Usuario.Nome),
+                    t.Profissao,
+                    t.NotaMedia,
+                    t.ServicosConcluidos,
+                    t.Verificado,
+                    situacao,
+                    ct?.IdContrato,
+                    ct?.Numero,
+                    ct?.ValorAcordado,
+                    ct?.PrazoEntrega,
+                    ct?.HoraServico,
+                    ct?.LocalServico,
+                    ultima);
+            })
+            // orçamentos primeiro (do menor para o maior valor), depois as negociações sem orçamento
+            .OrderBy(o => o.Situacao == "ENCERRADA")
+            .ThenBy(o => o.Valor is null)
+            .ThenBy(o => o.Valor)
+            .ThenByDescending(o => o.UltimaAtividade)
+            .ToList();
+
+        return new OfertasPedidoDto(ParaDto(p), ofertas);
     }
 }
